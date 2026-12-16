@@ -50,6 +50,15 @@ aws amplifygen3 local run        # starts backend (applies migrations) + dev ser
 (`local.endpoint` in `amplify.local.json`). Sign-up/sign-in work against the local stack
 (its publishable key is `hpk_v1.local`).
 
+**Demo mode (no account, no backend):** build with `NEXT_PUBLIC_DEMO=1` to render the whole
+product on fictional sample data — great for walkthroughs and sharing a clickable link:
+
+```bash
+NEXT_PUBLIC_DEMO=1 npm run build && npm start
+```
+
+Production builds run without the flag and never carry demo data.
+
 ## Deploying
 
 `amplify.jsonc` and `migrations/` are committed. `.secrets/` is **never** committed.

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { backend, backendConfigured } from "@/lib/backend";
 import type { CustomerCard } from "@/lib/types";
 import { money, toNumber, when } from "@/lib/format";
-import { Card, Logo, Spinner } from "@/components/ui";
+import { demoCard, demoMode } from "@/lib/demo";
+import { Card, DemoBanner, Logo, Spinner } from "@/components/ui";
 
 export default function CustomerCardClient({ token }: { token: string }) {
   const [ready, setReady] = useState(false);
@@ -15,6 +16,11 @@ export default function CustomerCardClient({ token }: { token: string }) {
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      if (demoMode) {
+        setCard(demoCard);
+        setReady(true);
+        return;
+      }
       if (!backendConfigured()) {
         setFailed(true);
         setReady(true);
@@ -68,6 +74,7 @@ export default function CustomerCardClient({ token }: { token: string }) {
 
   return (
     <div className="flex-1 px-4 py-10">
+      {demoMode ? <DemoBanner /> : null}
       <div className="mx-auto w-full max-w-sm">
         <Card className="p-6">
           <div className="flex items-center justify-between">

@@ -6,11 +6,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { backend, backendConfigured } from "@/lib/backend";
 import type { CustomerBalance, Transaction } from "@/lib/types";
-import { money, toNumber, when } from "@/lib/format";
+import { computeStats, money, toNumber, when } from "@/lib/format";
+import {
+  demoCustomers,
+  demoMode,
+  demoShopName,
+  demoTransactions,
+} from "@/lib/demo";
 import {
   BalancePill,
   Button,
   Card,
+  DemoBanner,
   Logo,
   Spinner,
   TopBar,
@@ -28,6 +35,14 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      if (demoMode) {
+        setShopName(demoShopName);
+        setBalances(demoCustomers);
+        setRecent(demoTransactions);
+        setStats(computeStats(demoCustomers, demoTransactions));
+        setReady(true);
+        return;
+      }
       if (!backendConfigured()) {
         setReady(true);
         return;
@@ -58,23 +73,7 @@ export default function DashboardPage() {
         setRecent(txRows);
 
         // Stats are computed here (after mount, in this effect) — not during render.
-        const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-        let outstanding = 0;
-        let advance = 0;
-        for (const b of balRows) {
-          const v = toNumber(b.balance);
-          if (v > 0) outstanding += v;
-          else advance += -v;
-        }
-        let credits30 = 0;
-        let payments30 = 0;
-        for (const t of txRows) {
-          if (new Date(t.created_at).getTime() >= monthAgo) {
-            if (t.kind === "credit") credits30 += toNumber(t.amount);
-            else payments30 += toNumber(t.amount);
-          }
-        }
-        setStats({ outstanding, advance, credits30, payments30 });
+        setStats(computeStats(balRows, txRows));
         setReady(true);
       } catch (err) {
         if (!cancelled) {
@@ -102,7 +101,7 @@ export default function DashboardPage() {
     [balances],
   );
 
-  if (!backendConfigured()) {
+  if (!backendConfigured() && !demoMode) {
     return (
       <div className="flex flex-1 items-center justify-center px-4">
         <Card className="max-w-md p-8 text-center">
@@ -137,7 +136,8 @@ export default function DashboardPage() {
 
   return (
     <div className="flex-1">
-      <TopBar shopName={shopName ?? undefined} onSignOut={signOut} />
+      {demoMode ? <DemoBanner /> : null}
+      <TopBar shopName={shopName ?? undefined} onSignOut={demoMode ? undefined : signOut} />
 
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         {loadError ? (

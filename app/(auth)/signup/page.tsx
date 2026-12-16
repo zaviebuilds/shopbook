@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { backend, backendConfigured } from "@/lib/backend";
+import { demoMode } from "@/lib/demo";
 import { Button, ErrorNote, Field, Spinner } from "@/components/ui";
 
 function friendly(error: { code?: string; message?: string }): string {
@@ -26,6 +27,10 @@ export default function SignupPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (demoMode) {
+      setError("Demo mode — sign-up activates once the app is deployed. Explore the sample dashboard instead.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -67,7 +72,7 @@ export default function SignupPage() {
         Free to start. Your paper book, upgraded.
       </p>
 
-      {!backendConfigured() ? (
+      {!backendConfigured() && !demoMode ? (
         <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
           This local build is not connected to a backend yet. Deploy with
           <span className="font-mono text-xs"> aws amplifygen3 deploy</span> (or

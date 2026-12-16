@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo, Wordmark } from "@/components/ui";
+import { demoMode } from "@/lib/demo";
 
 const steps = [
   {
@@ -76,12 +77,21 @@ export default function Home() {
             balance from a private link. Set up in two minutes, free to start.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/signup"
-              className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
-            >
-              Create your shop book — free
-            </Link>
+            {demoMode ? (
+              <Link
+                href="/dashboard"
+                className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
+              >
+                Try the live demo →
+              </Link>
+            ) : (
+              <Link
+                href="/signup"
+                className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
+              >
+                Create your shop book — free
+              </Link>
+            )}
             <a
               href="#how"
               className="rounded-xl px-5 py-3 text-base font-semibold text-stone-700 hover:bg-stone-100"

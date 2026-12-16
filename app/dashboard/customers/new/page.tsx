@@ -5,7 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { backend, backendConfigured } from "@/lib/backend";
 import type { Shop } from "@/lib/types";
-import { Button, Card, ErrorNote, Field, Spinner, TopBar } from "@/components/ui";
+import { demoMode, demoShopName } from "@/lib/demo";
+import {
+  Button,
+  Card,
+  DemoBanner,
+  ErrorNote,
+  Field,
+  Spinner,
+  TopBar,
+} from "@/components/ui";
 
 export default function NewCustomerPage() {
   const router = useRouter();
@@ -20,6 +29,16 @@ export default function NewCustomerPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      if (demoMode) {
+        setShop({
+          id: 1,
+          owner_id: "demo",
+          name: demoShopName,
+          created_at: "2026-12-01T00:00:00.000Z",
+        });
+        setChecking(false);
+        return;
+      }
       if (!backendConfigured()) {
         setChecking(false);
         return;
@@ -44,6 +63,10 @@ export default function NewCustomerPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!shop) return;
+    if (demoMode) {
+      setError("Demo mode — adding customers activates after deployment.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -70,7 +93,7 @@ export default function NewCustomerPage() {
     }
   }
 
-  if (!backendConfigured()) {
+  if (!backendConfigured() && !demoMode) {
     return (
       <div className="flex flex-1 items-center justify-center px-4">
         <Card className="max-w-md p-8 text-center text-sm text-stone-600">
@@ -91,6 +114,7 @@ export default function NewCustomerPage() {
 
   return (
     <div className="flex-1">
+      {demoMode ? <DemoBanner /> : null}
       <TopBar shopName={shop?.name} />
       <main className="mx-auto w-full max-w-lg px-4 py-8">
         <Link

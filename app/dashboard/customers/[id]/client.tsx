@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { backend, backendConfigured } from "@/lib/backend";
 import type { Customer, Transaction, TransactionKind } from "@/lib/types";
 import { money, parseAmount, toNumber, when } from "@/lib/format";
+import { demoCustomerFor, demoMode, demoShopName } from "@/lib/demo";
 import {
   BalancePill,
   Button,
   Card,
+  DemoBanner,
   ErrorNote,
   Field,
   Spinner,
@@ -34,6 +36,14 @@ export default function CustomerDetailClient({ id }: { id: number }) {
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
+    if (demoMode) {
+      const { customer: c, transactions: t } = demoCustomerFor(id);
+      setShopName(demoShopName);
+      setCustomer(c);
+      setTransactions(t);
+      setReady(true);
+      return;
+    }
     if (!backendConfigured()) {
       setReady(true);
       return;
@@ -76,6 +86,10 @@ export default function CustomerDetailClient({ id }: { id: number }) {
   async function addTransaction(e: React.FormEvent) {
     e.preventDefault();
     if (!customer) return;
+    if (demoMode) {
+      setFormError("Demo mode — recording transactions activates after deployment.");
+      return;
+    }
     const value = parseAmount(amount);
     if (!value) {
       setFormError("Enter an amount above zero, in naira.");
@@ -102,6 +116,7 @@ export default function CustomerDetailClient({ id }: { id: number }) {
   }
 
   async function deleteTransaction(t: Transaction) {
+    if (demoMode) return;
     const label =
       t.kind === "credit"
         ? `the ${money(t.amount)} credit`
@@ -142,6 +157,10 @@ export default function CustomerDetailClient({ id }: { id: number }) {
   }
 
   async function regenerateLink() {
+    if (demoMode) {
+      window.alert("Demo mode — regenerating links activates after deployment.");
+      return;
+    }
     if (!customer) return;
     if (
       !window.confirm(
@@ -162,7 +181,7 @@ export default function CustomerDetailClient({ id }: { id: number }) {
     setCustomer(data?.[0] ?? customer);
   }
 
-  if (!backendConfigured()) {
+  if (!backendConfigured() && !demoMode) {
     return (
       <div className="flex flex-1 items-center justify-center px-4">
         <Card className="max-w-md p-8 text-center text-sm text-stone-600">
@@ -205,7 +224,8 @@ export default function CustomerDetailClient({ id }: { id: number }) {
 
   return (
     <div className="flex-1">
-      <TopBar shopName={shopName ?? undefined} onSignOut={signOut} />
+      {demoMode ? <DemoBanner /> : null}
+      <TopBar shopName={shopName ?? undefined} onSignOut={demoMode ? undefined : signOut} />
       <main className="mx-auto w-full max-w-3xl px-4 py-8">
         <Link
           href="/dashboard"
