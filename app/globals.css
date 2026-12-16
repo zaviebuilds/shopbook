@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand: market green + gold accent */
+  --color-cream: #faf8f4;
+  --color-brand-50: #edf7f1;
+  --color-brand-100: #d5ecdf;
+  --color-brand-200: #a9d8bf;
+  --color-brand-300: #74bd9a;
+  --color-brand-400: #429d76;
+  --color-brand-500: #1f8259;
+  --color-brand-600: #0a6b4a;
+  --color-brand-700: #08573d;
+  --color-brand-800: #07452f;
+  --color-brand-900: #053422;
+  --color-gold-100: #fdf3dd;
+  --color-gold-400: #f4b63f;
+  --color-gold-500: #e8a020;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--color-cream);
+}
